@@ -1,0 +1,73 @@
+Test Cases - [Purpose / Input / Steps / Expected Result / Actual Result ]
+
+1. Valid Registration
+Purpose: verify normal flow
+Input: username="Eugene", full_name="Eugene Foruie", email="ef@darkweb.net", age=55, bio="Dude wheres my car?"
+Steps: navigate to site -> open `/register` -> fill form and submit
+Expected Result: redirected to home (`/`), flash message "User registered successfully.", new user appears in the users list.
+Actual Result: As per Expected.
+
+2. Duplicate username / duplicate email
+Purpose: server-side uniqueness constraints
+Input: register with username = `jdoe` (already exists) or with an email already in use
+Steps: open `/register` -> submit form with duplicate username/email
+Expected: flash error "Error: username or email already exists." and no duplicate row inserted.
+Actual Result: As per Expected.
+
+3. Invalid email format
+Purpose: validation
+Input: email=not-an-email (e.g. "bad-email")
+Steps: open `/register` -> fill email with invalid value -> submit
+Expected: form validation error shown under the Email field (e.g. "Invalid email address."), no redirect, page remains on register showing errors.
+Actual Result: As per Expected.
+
+4. Edge: age = 0 (baby), and empty age
+Purpose: ensure age=0 is stored (not coerced to NULL) and empty age handled gracefully
+Input: age=0; separately, submit with age field empty
+Steps: register once with age=0; register another time with age left blank
+Expected: for age=0 you should see "Age: 0" on the profile page; for empty age you should see a blank/placeholder (e.g. "—" or no age shown) on profile.
+Actual Result: As per Expected.
+
+5. View profile for existing user
+Purpose: ensure profile page displays stored data
+Input: select an existing user's id from the list
+Steps: from index page click a user's profile link -> open `/profile/<user_id>`
+Expected: profile page loads showing username, full name, email, age (or blank), and bio matching database values.
+Actual Result: As per Expected.
+
+6. View profile for non-existent user
+Purpose: handle missing resources gracefully
+Input: use an id that does not exist (e.g. very large id)
+Steps: open `/profile/999999` (or non-existent id)
+Expected: flash "User not found" error and redirect to `/` (index page).
+Actual Result: As per Expected.
+
+7. Update profile - valid change
+Purpose: update flow and persistence
+Input: change full_name and bio for an existing user
+Steps: open `/update/<user_id>` -> edit fields -> submit
+Expected: on success, flash "User updated successfully." and redirect to the updated user's `/profile/<user_id>` showing new values.
+Actual Result: As per Expected.
+
+8. Update profile - uniqueness conflict
+Purpose: server-side uniqueness during update
+Input: attempt to update user A's username or email to match user B's existing username/email
+Steps: open `/update/<user_A_id>` -> set username/email to one that belongs to user B -> submit
+Expected: flash "Error updating user: username or email conflict." and no change applied to database.
+Actual Result: As per Expected.
+
+9. Required fields missing on register
+Purpose: ensure required fields are enforced
+Input: leave required fields blank (e.g. username or email)
+Steps: open `/register` -> clear username/email -> submit
+Expected: form validation errors shown for required fields; no redirect; user not created.
+Actual Result: As per Expected.
+
+10. Whitespace trimming and input sanitization
+Purpose: ensure form strips surrounding whitespace and stores trimmed values
+Input: username="  alice  ", full_name="  Alice A  "
+Steps: register with values that include leading/trailing spaces -> view profile
+Expected: stored/displayed username and full_name without surrounding whitespace (e.g. "alice", "Alice A").
+Actual Result: As per Expected.
+
+
